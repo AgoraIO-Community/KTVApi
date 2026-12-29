@@ -6,12 +6,13 @@ import io.agora.mediaplayer.Constants
 import io.agora.mediaplayer.Constants.MediaPlayerState
 import io.agora.mediaplayer.IMediaPlayer
 import io.agora.mediaplayer.IMediaPlayerObserver
+import io.agora.mediaplayer.data.CacheStatistics
+import io.agora.mediaplayer.data.PlayerPlaybackStats
 import io.agora.mediaplayer.data.PlayerUpdatedInfo
 import io.agora.mediaplayer.data.SrcInfo
 import io.agora.musiccontentcenter.*
 import io.agora.rtc2.*
 import io.agora.rtc2.Constants.*
-import io.agora.rtc2.internal.Logging
 import org.json.JSONException
 import org.json.JSONObject
 import java.util.concurrent.*
@@ -1007,12 +1008,12 @@ class KTVGiantChorusApiImpl(
 
     private fun syncPlayState(
         state: Constants.MediaPlayerState,
-        error: Constants.MediaPlayerError
+        error: Constants.MediaPlayerReason
     ) {
         val msg: MutableMap<String?, Any?> = HashMap()
         msg["cmd"] = "PlayerState"
         msg["state"] = Constants.MediaPlayerState.getValue(state)
-        msg["error"] = Constants.MediaPlayerError.getValue(error)
+        msg["error"] = Constants.MediaPlayerReason.getValue(error)
         val jsonMsg = JSONObject(msg)
         sendStreamMessageWithJsonObject(jsonMsg) {}
     }
@@ -1353,7 +1354,7 @@ class KTVGiantChorusApiImpl(
                 }
                 ktvApiEventHandlerList.forEach { it.onMusicPlayerStateChanged(
                     MediaPlayerState.getStateByValue(state),
-                    Constants.MediaPlayerError.getErrorByValue(error),
+                    Constants.MediaPlayerReason.getErrorByValue(error),
                     false
                 ) }
             } else if (jsonMsg.getString("cmd") == "setVoicePitch") {
@@ -1463,11 +1464,21 @@ class KTVGiantChorusApiImpl(
         errorCode: Int
     ) {}
 
+    override fun onExtResponse(
+        requestId: String?,
+        jsonOption: String?,
+        httpCode: Int,
+        response: String?
+    ) {
+        // KTV does not issue extension requests, but the callback is required by
+        // the 4.5.3.12 music content center interface.
+    }
+
     // ------------------------ AgoraRtcMediaPlayerDelegate ------------------------
     private var duration: Long = 0
     override fun onPlayerStateChanged(
         state: Constants.MediaPlayerState?,
-        error: Constants.MediaPlayerError?
+        error: Constants.MediaPlayerReason?
     ) {
         val mediaPlayerState = state ?: return
         val mediaPlayerError = error ?: return
@@ -1505,6 +1516,10 @@ class KTVGiantChorusApiImpl(
         }
         ktvApiEventHandlerList.forEach { it.onMusicPlayerStateChanged(mediaPlayerState, mediaPlayerError, true) }
     }
+
+    override fun onPlayerCacheStats(stats: CacheStatistics?) {}
+
+    override fun onPlayerPlaybackStats(stats: PlayerPlaybackStats?) {}
 
     // 同步播放进度
     override fun onPositionChanged(position_ms: Long, timestamp_ms: Long) {

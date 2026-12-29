@@ -133,6 +133,9 @@ class LivingFragment : BaseFragment<FragmentLivingBinding>() {
 
                             override fun onMusicLoadFail(songCode: Long, reason: KTVLoadMusicFailReason) {
                                 Log.d("Music", "onMusicLoadFail, songCode: $songCode, reason: $reason")
+                                mainHandler.post {
+                                    toast("加载歌曲失败：$reason，请确认已开通 K 歌歌单权限，或选择本地音乐")
+                                }
                             }
 
                             override fun onMusicLoadProgress(
@@ -250,6 +253,9 @@ class LivingFragment : BaseFragment<FragmentLivingBinding>() {
 
                         override fun onMusicLoadFail(songCode: Long, reason: KTVLoadMusicFailReason) {
                             Log.d("Music", "onMusicLoadFail, songCode: $songCode, reason: $reason")
+                            mainHandler.post {
+                                toast("加载歌曲失败：$reason，请确认已开通 K 歌歌单权限，或选择本地音乐")
+                            }
                         }
 
                         override fun onMusicLoadProgress(
@@ -471,6 +477,9 @@ class LivingFragment : BaseFragment<FragmentLivingBinding>() {
 
                 override fun onMusicLoadFail(songCode: Long, reason: KTVLoadMusicFailReason) {
                     Log.d("Music", "onMusicLoadFail, songCode: $songCode, reason: $reason")
+                    mainHandler.post {
+                        toast("加载歌曲失败：$reason，请确认已开通 K 歌歌单权限，或选择本地音乐")
+                    }
                 }
 
                 override fun onMusicLoadProgress(

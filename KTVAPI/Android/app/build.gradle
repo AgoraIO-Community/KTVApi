@@ -6,6 +6,8 @@ plugins {
 Properties properties = new Properties()
 InputStream inputStream = project.rootProject.file('gradle.properties').newDataInputStream()
 properties.load(inputStream)
+def agoraAppId = project.findProperty('AGORA_APP_ID') ?: properties.getProperty('AGORA_APP_ID', '')
+def agoraAppCertificate = project.findProperty('AGORA_APP_CERTIFICATE') ?: properties.getProperty('AGORA_APP_CERTIFICATE', '')
 
 android {
     namespace 'io.agora.ktvdemo'
@@ -21,8 +23,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "TOOLBOX_SERVER_HOST", "\"${properties.getProperty("TOOLBOX_SERVER_HOST", "")}\""
-        buildConfigField "String", "AGORA_APP_ID", "\"${properties.getProperty("AGORA_APP_ID", "")}\""
-        buildConfigField "String", "AGORA_APP_CERTIFICATE", "\"${properties.getProperty("AGORA_APP_CERTIFICATE", "")}\""
+        buildConfigField "String", "AGORA_APP_ID", "\"${agoraAppId}\""
+        buildConfigField "String", "AGORA_APP_CERTIFICATE", "\"${agoraAppCertificate}\""
         buildConfigField "String", "RESTFUL_API_KEY", "\"${RESTFUL_API_KEY}\""
         buildConfigField "String", "RESTFUL_API_SECRET", "\"${RESTFUL_API_SECRET}\""
     }
@@ -42,6 +44,15 @@ android {
     }
     buildFeatures {
         viewBinding true
+    }
+
+    // AGP 7.x does not align uncompressed native libraries for 16 KB page-size
+    // devices. Compressing JNI libraries keeps the APK compatible with the
+    // 4.5.x RTC SDK while retaining the existing build toolchain.
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
     }
 
     signingConfigs {

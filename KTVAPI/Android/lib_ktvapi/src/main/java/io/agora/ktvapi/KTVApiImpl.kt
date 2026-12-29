@@ -6,6 +6,8 @@ import io.agora.mediaplayer.Constants
 import io.agora.mediaplayer.Constants.MediaPlayerState
 import io.agora.mediaplayer.IMediaPlayer
 import io.agora.mediaplayer.IMediaPlayerObserver
+import io.agora.mediaplayer.data.CacheStatistics
+import io.agora.mediaplayer.data.PlayerPlaybackStats
 import io.agora.mediaplayer.data.PlayerUpdatedInfo
 import io.agora.mediaplayer.data.SrcInfo
 import io.agora.musiccontentcenter.*
@@ -955,12 +957,12 @@ class KTVApiImpl(
 
     private fun syncPlayState(
         state: MediaPlayerState,
-        error: Constants.MediaPlayerError
+        error: Constants.MediaPlayerReason
     ) {
         val msg: MutableMap<String?, Any?> = HashMap()
         msg["cmd"] = "PlayerState"
         msg["state"] = MediaPlayerState.getValue(state)
-        msg["error"] = Constants.MediaPlayerError.getValue(error)
+        msg["error"] = Constants.MediaPlayerReason.getValue(error)
         val jsonMsg = JSONObject(msg)
         sendStreamMessageWithJsonObject(jsonMsg) {}
     }
@@ -1343,7 +1345,7 @@ class KTVApiImpl(
                 ktvApiEventHandlerList.forEach {
                     it.onMusicPlayerStateChanged(
                         MediaPlayerState.getStateByValue(state),
-                        Constants.MediaPlayerError.getErrorByValue(error),
+                        Constants.MediaPlayerReason.getErrorByValue(error),
                         false
                     )
                 }
@@ -1521,11 +1523,21 @@ class KTVApiImpl(
         }
     }
 
+    override fun onExtResponse(
+        requestId: String?,
+        jsonOption: String?,
+        httpCode: Int,
+        response: String?
+    ) {
+        // KTV does not issue extension requests, but the callback is required by
+        // the 4.5.3.12 music content center interface.
+    }
+
     // ------------------------ AgoraRtcMediaPlayerDelegate ------------------------
     private var duration: Long = 0
     override fun onPlayerStateChanged(
         state: MediaPlayerState?,
-        error: Constants.MediaPlayerError?
+        error: Constants.MediaPlayerReason?
     ) {
         val mediaPlayerState = state ?: return
         val mediaPlayerError = error ?: return
@@ -1563,6 +1575,10 @@ class KTVApiImpl(
         }
         ktvApiEventHandlerList.forEach { it.onMusicPlayerStateChanged(mediaPlayerState, mediaPlayerError, true) }
     }
+
+    override fun onPlayerCacheStats(stats: CacheStatistics?) {}
+
+    override fun onPlayerPlaybackStats(stats: PlayerPlaybackStats?) {}
 
     // 同步播放进度
     override fun onPositionChanged(position_ms: Long, timestamp_ms: Long) {

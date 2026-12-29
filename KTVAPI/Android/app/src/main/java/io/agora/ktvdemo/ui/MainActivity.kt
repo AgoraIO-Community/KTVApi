@@ -2,6 +2,7 @@ package io.agora.ktvdemo.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
@@ -13,9 +14,14 @@ class MainActivity : AppCompatActivity() {
     companion object{
         const val TAG = "MainActivity"
 
-        val PERMISSIONS = arrayOf(
-            Manifest.permission.RECORD_AUDIO
-        )
+        val PERMISSIONS = buildList {
+            add(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(Manifest.permission.BLUETOOTH_CONNECT)
+                add(Manifest.permission.BLUETOOTH_SCAN)
+                add(Manifest.permission.READ_PHONE_STATE)
+            }
+        }.toTypedArray()
     }
 
     private lateinit var binding: ActivityMainBinding

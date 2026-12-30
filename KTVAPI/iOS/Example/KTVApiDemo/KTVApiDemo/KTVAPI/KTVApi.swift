@@ -82,10 +82,10 @@ import AgoraRtcKit
     /// - Parameters:
     ///   - songCode: <#songCode description#>
     ///   - percent: 歌曲加载进度 范围： 0-100
-    ///   - status: <#status description#>
+    ///   - state: <#state description#>
     ///   - msg: <#msg description#>
     ///   - lyricUrl: <#lyricUrl description#>
-    func onMusicLoadProgress(songCode: Int, percent: Int, status: AgoraMusicContentCenterPreloadStatus, msg: String?, lyricUrl: String?)
+    func onMusicLoadProgress(songCode: Int, percent: Int, state: AgoraMusicContentCenterPreloadState, msg: String?, lyricUrl: String?)
     
     /// 歌曲加载成功
     /// - Parameters:
@@ -114,10 +114,10 @@ import AgoraRtcKit
     /// 歌曲播放状态变化
     /// - Parameters:
     ///   - state: <#state description#>
-    ///   - error: <#error description#>
+    ///   - reason: <#reason description#>
     ///   - isLocal: <#isLocal description#>
     func onMusicPlayerStateChanged(state: AgoraMediaPlayerState,
-                                   error: AgoraMediaPlayerError,
+                                   reason: AgoraMediaPlayerReason,
                                    isLocal: Bool)
     
     
@@ -264,10 +264,10 @@ enum GiantChorusRouteSelectionType: Int {
 
 
 public typealias LyricCallback = ((String?) -> Void)
-public typealias LoadMusicCallback = ((AgoraMusicContentCenterPreloadStatus, NSInteger) -> Void)
+public typealias LoadMusicCallback = ((AgoraMusicContentCenterPreloadState, NSInteger) -> Void)
 public typealias ISwitchRoleStateListener = (KTVSwitchRoleState, KTVSwitchRoleFailReason) -> Void
-public typealias MusicChartCallBacks = (String, AgoraMusicContentCenterStatusCode, [AgoraMusicChartInfo]?) -> Void
-public typealias MusicResultCallBacks = (String, AgoraMusicContentCenterStatusCode, AgoraMusicCollection) -> Void
+public typealias MusicChartCallBacks = (String, AgoraMusicContentCenterStateReason, [AgoraMusicChartInfo]?) -> Void
+public typealias MusicResultCallBacks = (String, AgoraMusicContentCenterStateReason, AgoraMusicCollection) -> Void
 public typealias JoinExChannelCallBack = ((Bool, KTVJoinChorusFailReason?)-> Void)
 
 @objc public protocol KTVApiDelegate: NSObjectProtocol {

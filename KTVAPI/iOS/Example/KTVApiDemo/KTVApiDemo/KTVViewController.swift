@@ -427,34 +427,55 @@ extension KTVViewController: AgoraRtcEngineDelegate {
     
     @objc private func oriSing() {
         if role == .soloSinger || role == .leadSinger || role == .coSinger {
-            //主唱合唱才能原唱
-            if role == .soloSinger || role == .leadSinger {
-                self.ktvApi.getMusicPlayer()?.selectMultiAudioTrack(0, publishTrackIndex: 0)
-            } else {
-                self.ktvApi.getMusicPlayer()?.selectAudioTrack(0)
-            }
+            selectMusicPlayMode(.original, trackIndex: 0)
         } else {
             SVProgressHUD.showInfo(withStatus: "当前身份不支持该操作")
         }
     }
     
     @objc private func accSing() {
-        if role == .leadSinger || role == .leadSinger || role == .coSinger {
-            //主唱合唱才能原唱
-            if role == .soloSinger || role == .leadSinger {
-                self.ktvApi.getMusicPlayer()?.selectMultiAudioTrack(1, publishTrackIndex: 1)
-            } else {
-                self.ktvApi.getMusicPlayer()?.selectAudioTrack(1)
-            }
+        if role == .soloSinger || role == .leadSinger || role == .coSinger {
+            selectMusicPlayMode(.accompany, trackIndex: 1)
         } else {
             SVProgressHUD.showInfo(withStatus: "当前身份不支持该操作")
+        }
+    }
+
+    private func selectMusicPlayMode(_ mode: AgoraMusicPlayMode, trackIndex: Int) {
+        guard let player = ktvApi.getMusicPlayer() else {
+            SVProgressHUD.showInfo(withStatus: "播放器未初始化")
+            return
+        }
+
+        if type == .mcc, let musicPlayer = player as? AgoraMusicPlayerProtocol {
+            var result = musicPlayer.setPlayMode(mode: mode)
+            if result == -8 {
+                let position = player.getPosition()
+                player.stop()
+                result = musicPlayer.setPlayMode(mode: mode)
+                if result == 0 {
+                    self.ktvApi.startSing(songCode: mccSongCode, startPos: position)
+                }
+            }
+            print("切换音乐模式 \(mode.rawValue)，结果：\(result)")
+            if result != 0 {
+                SVProgressHUD.showInfo(withStatus: "切换音轨失败：\(result)")
+            }
+            return
+        }
+
+        let index = Int32(trackIndex)
+        let result = player.selectAudioTrack(index)
+        print("切换本地音轨 \(trackIndex)，结果：\(result)")
+        if result != 0 {
+            SVProgressHUD.showInfo(withStatus: "切换音轨失败：\(result)")
         }
     }
 
 }
 
 extension KTVViewController: IMusicLoadStateListener {
-    func onMusicLoadProgress(songCode: Int, percent: Int, status: AgoraMusicContentCenterPreloadStatus, msg: String?, lyricUrl: String?) {
+    func onMusicLoadProgress(songCode: Int, percent: Int, state: AgoraMusicContentCenterPreloadState, msg: String?, lyricUrl: String?) {
         //歌曲加载进度
         print("歌曲加载进度:\(percent)%")
     }
@@ -476,7 +497,7 @@ extension KTVViewController: IMusicLoadStateListener {
 }
 
 extension KTVViewController: KTVApiEventHandlerDelegate {
-    func onMusicPlayerStateChanged(state: AgoraMediaPlayerState, error: AgoraMediaPlayerError, isLocal: Bool) {
+    func onMusicPlayerStateChanged(state: AgoraMediaPlayerState, reason: AgoraMediaPlayerReason, isLocal: Bool) {
         
     }
     

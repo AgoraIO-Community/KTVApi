@@ -1,9 +1,12 @@
+source 'https://cdn.cocoapods.org/'
+source 'https://download.shengwang.cn/cocoapods/'
+
 use_frameworks!
 
 platform :ios, '13.0'
 
 target 'KTVApiDemo' do
-  pod 'AgoraRtcEngine_Special_iOS', '4.1.1.27'
+  pod 'AgoraRtcEngine_Special_iOS', '4.5.3.8'
   pod 'AgoraLyricsScore', '1.1.6'
   pod 'Zip'
   pod 'SVProgressHUD'
